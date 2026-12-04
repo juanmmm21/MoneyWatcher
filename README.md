@@ -13,16 +13,21 @@ nothing else.
 
 ## What it looks like
 
-![The dashboard: a grid of widgets over a year of movements](docs/screenshots/dashboard.png)
+![The dashboard: a grid of widgets over a year of movements](docs/screenshots/dashboard-dark.png)
+
+| Month by month | Every bank, every month |
+| --- | --- |
+| [![Month by month: the last closed month against the average of the previous ones, and spending per bank stacked by month](docs/screenshots/months.png)](docs/screenshots/months.png) | [![A month × bank grid of expenses and a month × category heatmap](docs/screenshots/months-grid.png)](docs/screenshots/months-grid.png) |
+| The last closed month against your recent average, and what each bank spent each month. | Click any figure to open the movements behind it. |
 
 | Movements | Rules |
 | --- | --- |
 | [![The movements table with filters and inline category editing](docs/screenshots/transactions.png)](docs/screenshots/transactions.png) | [![The rules view, with each rule's origin and hit count](docs/screenshots/rules.png)](docs/screenshots/rules.png) |
 | Filter, search and fix a category inline — the fix teaches a rule. | Rules you wrote, rules learnt from your corrections, rules accepted from the assistant. |
 
-| Settings | Dark theme |
+| Settings | Light theme |
 | --- | --- |
-| [![Settings: accounts, assistant and recent imports](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![The dashboard in the dark theme](docs/screenshots/dashboard-dark.png)](docs/screenshots/dashboard-dark.png) |
+| [![Settings: accounts, assistant and recent imports](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![The dashboard in the light theme](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
 | Accounts, the optional local assistant, and every import with an undo. | The app follows the system theme. |
 
 Every figure above comes from a synthetic dataset — invented banks, invented shops — built by
@@ -45,7 +50,13 @@ MoneyWatcher keeps that mental model — money organised **by bank**, split into
 - Every movement gets categorised by rules that the app learns from your own corrections. Fix
   "MERCADONA" once and every past and future Mercadona lands in Groceries by itself.
 - The dashboard is a grid of widgets you arrange yourself: monthly income vs expense, breakdown by
-  category, income and expense per bank, where your money actually goes. Add, resize, drag, remove.
+  category, income and expense per bank, spending per bank stacked month by month, where your
+  money actually goes. Add, resize, drag, remove.
+- *Mes a mes* answers the question the spreadsheet was for: how much went out of each bank each
+  month. A month × bank grid (expenses, income or net), a month × category heatmap, and the last
+  closed month set against the average of up to six previous months, with the categories that
+  moved the most. The month still in progress is never the one compared — half a month always
+  looks like savings — and months with nothing imported don't count as months with no spending.
 
 An optional assistant (a local model served by Ollama) can propose categories for the leftovers
 that no rule matched. It is off by default, it only ever proposes, and nothing is applied without
@@ -175,7 +186,9 @@ Settings → *Your data* shows the exact path in the app. Back it up by copying 
    have imported more than one account. It pairs the two sides of every transfer between your own
    accounts and keeps them out of the widgets, so the totals stop counting the same money twice.
    The pairs are listed there for review and any of them can be put back with one click.
-5. **Build your dashboard**: *+ Añadir widget*, then drag by the widget header and resize from the
+5. **Look at it month by month**: *Mes a mes* shows every bank, every month. Switch between
+   expenses, income and net; click any cell to open its movements already filtered.
+6. **Build your dashboard**: *+ Añadir widget*, then drag by the widget header and resize from the
    corner. The layout is stored in the database and comes back the next time you open the app.
 
 ### Supported statement formats

@@ -21,7 +21,7 @@ to SQLite. Nothing points back up.
 │   domain/    Money, Account, Transaction, Category, Rule    │
 │   importer/  bytes → ParsedRow (CSV and spreadsheets)       │
 │   rules/     RuleEngine + learning from corrections         │
-│   analytics/ SQL aggregations for the widgets               │
+│   analytics/ SQL aggregations for the widgets and month view│
 │   ai/        optional Ollama adapter                        │
 │   storage/   SQLite: migrations + repositories              │
 └─────────────────────────────────────────────────────────────┘
