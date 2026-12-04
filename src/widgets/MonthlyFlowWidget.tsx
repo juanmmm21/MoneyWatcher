@@ -60,8 +60,13 @@ export function MonthlyFlowWidget({
     <WidgetFrame title={title}>
       <ResponsiveContainer width="100%" height="100%" minHeight={180}>
         <Chart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-          <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} />
+          <CartesianGrid stroke="var(--line)" vertical={false} />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={(label: string) => label.split(" ")[0] ?? label}
+          />
           <YAxis
             tickLine={false}
             axisLine={false}
@@ -71,7 +76,7 @@ export function MonthlyFlowWidget({
             }
           />
           <Tooltip
-            cursor={{ fill: "var(--bg-hover)" }}
+            cursor={{ fill: "var(--bg-2)" }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const point = payload[0]?.payload as ChartPoint;
@@ -91,14 +96,17 @@ export function MonthlyFlowWidget({
               );
             }}
           />
-          <Bar dataKey="income" fill="var(--income)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="expense" fill="var(--expense)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="income" fill="var(--income)" radius={[3, 3, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="expense" fill="var(--expense)" radius={[3, 3, 0, 0]} maxBarSize={22} />
           {showNet ? (
             <Line
               type="monotone"
               dataKey="net"
-              stroke="var(--accent)"
-              strokeWidth={2}
+              // El balance va en el color del texto: en lima se confundiría con
+              // las barras de ingresos.
+              stroke="var(--fg-1)"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
               dot={false}
             />
           ) : null}

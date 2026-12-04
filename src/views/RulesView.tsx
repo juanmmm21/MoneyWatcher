@@ -378,7 +378,7 @@ export function RulesView({ categories, assistantEnabled, dataVersion }: RulesVi
           ) : null}
 
           {backlog && backlog.brandLookupsFailed > 0 ? (
-            <div className="banner banner--warning">
+            <div className="banner banner--warning banner--prose">
               {backlog.brandLookupsFailed} consulta(s) de marca no respondieron. Las propuestas
               salen igual, pero de esos comercios el modelo ha ido a ciegas.
             </div>
@@ -437,7 +437,7 @@ export function RulesView({ categories, assistantEnabled, dataVersion }: RulesVi
 
           {doubtfulSuggestions.length > 0 ? (
             <>
-              <div className="banner banner--warning">
+              <div className="banner banner--warning banner--prose">
                 El modelo no reconoció {doubtfulSuggestions.length === 1 ? "este comercio" : "estos comercios"}
                 {" "}y ha respondido por salir del paso. Revísalo: aceptar aquí cambia solo ese
                 movimiento y no crea ninguna regla.

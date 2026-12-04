@@ -364,7 +364,7 @@ export function SettingsView({
             antes de pedirle propuestas se busca qué es cada marca y se le pasa la respuesta.
           </p>
 
-          <div className="banner banner--warning">
+          <div className="banner banner--warning banner--prose">
             Es la única salida a internet de la aplicación aparte del modelo. Se pregunta a
             DuckDuckGo y, si no contesta, a la Wikipedia en español. Sale <strong>solo el nombre
             del comercio</strong> («mercadona», «leroy merlin»): nunca el concepto entero, ni el

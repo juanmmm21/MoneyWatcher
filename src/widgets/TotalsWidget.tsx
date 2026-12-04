@@ -14,7 +14,7 @@ export function TotalsWidget({ title, totals }: TotalsWidgetProps) {
 
   return (
     <WidgetFrame title={title}>
-      <div className="grid-two" style={{ gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 22 }}>
         <div className="stat">
           <span className="stat__label">Ingresos</span>
           <span className="stat__value tabular amount--income">

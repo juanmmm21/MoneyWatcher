@@ -152,7 +152,14 @@ export function DashboardView({ filter, dataVersion, onReviewPending }: Dashboar
           {adding ? (
             <div
               className="card"
-              style={{ position: "absolute", right: 0, top: 38, zIndex: 10, width: 300 }}
+              style={{
+                position: "absolute",
+                right: 0,
+                top: 42,
+                zIndex: 10,
+                width: 320,
+                boxShadow: "var(--shadow)",
+              }}
             >
               <div className="card__body" style={{ display: "grid", gap: 4 }}>
                 {WIDGET_CATALOG.map((definition) => (
@@ -190,10 +197,10 @@ export function DashboardView({ filter, dataVersion, onReviewPending }: Dashboar
             {renderWidget(widget, overview.data!)}
             <button
               type="button"
-              className="button button--ghost"
+              className="button button--ghost widget__remove"
               title="Quitar widget"
+              aria-label={`Quitar ${widget.title}`}
               onClick={() => void removeWidget(widget.id)}
-              style={{ position: "absolute", top: 6, right: 8, padding: "2px 8px" }}
             >
               ×
             </button>
