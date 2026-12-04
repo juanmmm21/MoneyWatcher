@@ -172,7 +172,7 @@ fn category_breakdown_groups_uncategorized_movements_instead_of_hiding_them() {
     assert_eq!(breakdown[0].name, "Supermercado");
     assert_eq!(breakdown[0].total, Money::from_minor_units(15_632));
     assert_eq!(breakdown[0].transactions, 3);
-    assert_eq!(breakdown[1].name, "Uncategorized");
+    assert_eq!(breakdown[1].name, "Sin categoría");
     assert_eq!(
         breakdown[0].share_bps + breakdown[1].share_bps,
         9_999,

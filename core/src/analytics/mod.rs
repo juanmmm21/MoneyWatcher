@@ -14,7 +14,7 @@ mod monthly;
 
 pub use monthly::{
     compare_last_closed_month, month_range, BankMonthlyFlow, CategoryChange, CategoryMonthlySpend,
-    MonthComparison, MonthlyAnalysis, BASELINE_MONTHS,
+    MonthComparison, MonthlyAnalysis, BASELINE_MONTHS, UNCATEGORIZED_COLOR, UNCATEGORIZED_LABEL,
 };
 
 /// Totales del periodo consultado.
@@ -144,8 +144,8 @@ impl Database {
         let sql = format!(
             "SELECT
                  t.category_id,
-                 COALESCE(c.name, 'Uncategorized'),
-                 COALESCE(c.color, '#8a8a8a'),
+                 COALESCE(c.name, '{UNCATEGORIZED_LABEL}'),
+                 COALESCE(c.color, '{UNCATEGORIZED_COLOR}'),
                  COALESCE(SUM(ABS(t.amount)), 0),
                  COUNT(*)
              FROM transactions t
