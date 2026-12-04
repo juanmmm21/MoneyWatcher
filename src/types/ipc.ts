@@ -242,6 +242,7 @@ export interface MonthComparison {
 export interface MonthlyAnalysis {
   /** Todos los meses del periodo con datos, sin huecos y en orden. */
   months: string[];
+  totals: FlowTotals;
   monthTotals: MonthlyFlow[];
   bankTotals: BankSummary[];
   bankMonths: BankMonthlyFlow[];

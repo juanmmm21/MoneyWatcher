@@ -11,7 +11,7 @@ use chrono::{Datelike, NaiveDate};
 use rusqlite::params_from_iter;
 use serde::{Deserialize, Serialize};
 
-use super::{BankSummary, CategorySlice, MonthlyFlow};
+use super::{BankSummary, CategorySlice, FlowTotals, MonthlyFlow};
 use crate::domain::{CategoryId, Direction, Money};
 use crate::storage::{build_where, Database, StorageResult, TransactionFilter};
 
@@ -86,6 +86,8 @@ pub struct MonthlyAnalysis {
     /// Todos los meses entre el primero y el último con movimientos, sin
     /// huecos, del más antiguo al más reciente.
     pub months: Vec<String>,
+    /// Totales de todo el periodo, para la fila final de la rejilla.
+    pub totals: FlowTotals,
     /// Totales de cada mes (todos los bancos juntos).
     pub month_totals: Vec<MonthlyFlow>,
     /// Totales de cada banco en todo el periodo.
@@ -206,6 +208,7 @@ impl Database {
 
         Ok(MonthlyAnalysis {
             months,
+            totals: self.flow_totals(filter)?,
             bank_totals: self.bank_summaries(filter)?,
             bank_months: self.bank_monthly_flow(filter)?,
             expense_categories: self.category_breakdown(&expense_filter)?,

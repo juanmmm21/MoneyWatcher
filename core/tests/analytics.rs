@@ -314,6 +314,7 @@ fn monthly_analysis_compares_the_last_closed_month() {
         .unwrap();
 
     assert_eq!(analysis.months, vec!["2026-01", "2026-02", "2026-03"]);
+    assert_eq!(analysis.totals.expense, Money::from_minor_units(22_922));
     assert_eq!(analysis.bank_totals.len(), 2);
     assert_eq!(analysis.bank_months.len(), 4);
     assert_eq!(analysis.expense_categories.len(), 1);

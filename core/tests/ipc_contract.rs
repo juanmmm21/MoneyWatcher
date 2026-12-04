@@ -184,6 +184,12 @@ fn monthly_analysis_serializes_in_camel_case_at_every_level() {
 
     let analysis = MonthlyAnalysis {
         months: vec!["2026-02".into()],
+        totals: moneywatcher_core::analytics::FlowTotals {
+            income: Money::ZERO,
+            expense: Money::from_minor_units(1_000),
+            net: Money::from_minor_units(-1_000),
+            savings_rate_bps: 0,
+        },
         month_totals: Vec::new(),
         bank_totals: Vec::new(),
         bank_months: vec![BankMonthlyFlow {
@@ -221,6 +227,7 @@ fn monthly_analysis_serializes_in_camel_case_at_every_level() {
 
     let json = serde_json::to_value(&analysis).unwrap();
     assert_camel_case(&json, "MonthlyAnalysis");
+    assert_camel_case(&json["totals"], "FlowTotals");
     assert_camel_case(&json["bankMonths"][0], "BankMonthlyFlow");
     assert_camel_case(&json["categoryMonths"][0], "CategoryMonthlySpend");
     assert_camel_case(&json["comparison"], "MonthComparison");
