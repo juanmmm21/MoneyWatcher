@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { DashboardOverview, NewWidget, Widget } from "../types/ipc";
 
 import { BankBalancesWidget } from "./BankBalancesWidget";
+import { BankMonthlyWidget } from "./BankMonthlyWidget";
 import { BreakdownWidget } from "./BreakdownWidget";
 import { MonthlyFlowWidget } from "./MonthlyFlowWidget";
 import { TopCounterpartiesWidget } from "./TopCounterpartiesWidget";
@@ -15,6 +16,7 @@ export type WidgetKind =
   | "expense_breakdown"
   | "income_breakdown"
   | "bank_balances"
+  | "bank_monthly"
   | "top_counterparties";
 
 interface WidgetDefinition {
@@ -66,6 +68,13 @@ export const WIDGET_CATALOG: WidgetDefinition[] = [
     defaultSize: { w: 6, h: 6 },
   },
   {
+    kind: "bank_monthly",
+    label: "Gasto por banco y mes",
+    description: "Lo que sale de cada banco cada mes, apilado.",
+    defaultTitle: "Gasto por banco y mes",
+    defaultSize: { w: 12, h: 7 },
+  },
+  {
     kind: "top_counterparties",
     label: "Dónde se va el dinero",
     description: "Comercios y recibos con más gasto acumulado.",
@@ -93,16 +102,22 @@ export const DEFAULT_LAYOUT: NewWidget[] = [
     placement: { x: 0, y: 6, w: 12, h: 6 },
   },
   {
+    kind: "bank_monthly",
+    title: "Gasto por banco y mes",
+    config: {},
+    placement: { x: 0, y: 12, w: 12, h: 7 },
+  },
+  {
     kind: "expense_breakdown",
     title: "Gastos por categoría",
     config: {},
-    placement: { x: 0, y: 12, w: 6, h: 6 },
+    placement: { x: 0, y: 19, w: 6, h: 6 },
   },
   {
     kind: "top_counterparties",
     title: "Dónde se va el dinero",
     config: {},
-    placement: { x: 6, y: 12, w: 6, h: 6 },
+    placement: { x: 6, y: 19, w: 6, h: 6 },
   },
 ];
 
@@ -132,6 +147,8 @@ export function renderWidget(widget: Widget, overview: DashboardOverview): React
       );
     case "bank_balances":
       return <BankBalancesWidget title={widget.title} banks={overview.banks} />;
+    case "bank_monthly":
+      return <BankMonthlyWidget title={widget.title} rows={overview.bankMonths} />;
     case "top_counterparties":
       return (
         <TopCounterpartiesWidget
