@@ -10,6 +10,13 @@ use serde::{Deserialize, Serialize};
 use crate::domain::{CategoryId, Money};
 use crate::storage::{build_where, Database, StorageResult, TransactionFilter};
 
+mod monthly;
+
+pub use monthly::{
+    compare_last_closed_month, month_range, BankMonthlyFlow, CategoryChange, CategoryMonthlySpend,
+    MonthComparison, MonthlyAnalysis, BASELINE_MONTHS,
+};
+
 /// Totales del periodo consultado.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

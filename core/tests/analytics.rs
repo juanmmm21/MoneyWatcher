@@ -243,3 +243,103 @@ fn empty_database_returns_neutral_aggregates() {
         .unwrap()
         .is_empty());
 }
+
+/// La rejilla banco × mes tiene que cuadrar con el flujo mensual: si un mes
+/// sumara distinto en las dos vistas, una de las dos estaría mintiendo.
+#[test]
+fn bank_monthly_flow_adds_up_to_the_monthly_flow() {
+    let (database, _, _) = seeded_database();
+    let filter = TransactionFilter::default();
+    let by_bank = database.bank_monthly_flow(&filter).unwrap();
+    let monthly = database.monthly_flow(&filter).unwrap();
+
+    let rows: Vec<(&str, &str)> = by_bank
+        .iter()
+        .map(|row| (row.month.as_str(), row.bank.as_str()))
+        .collect();
+    assert_eq!(
+        rows,
+        vec![
+            ("2026-01", "Santander"),
+            ("2026-02", "Santander"),
+            ("2026-03", "BBVA"),
+            ("2026-03", "Santander"),
+        ]
+    );
+
+    for month in &monthly {
+        let income: Money = by_bank
+            .iter()
+            .filter(|row| row.month == month.month)
+            .map(|row| row.income)
+            .sum();
+        let expense: Money = by_bank
+            .iter()
+            .filter(|row| row.month == month.month)
+            .map(|row| row.expense)
+            .sum();
+        assert_eq!(income, month.income, "ingresos de {}", month.month);
+        assert_eq!(expense, month.expense, "gastos de {}", month.month);
+    }
+
+    let february = &by_bank[1];
+    assert_eq!(february.expense, Money::from_minor_units(13_310));
+    assert_eq!(february.net, Money::from_minor_units(185_000 - 13_310));
+}
+
+#[test]
+fn category_monthly_spend_only_counts_expenses() {
+    let (database, _, _) = seeded_database();
+    // Aunque el filtro pida ingresos, la rejilla de categorías es de gasto.
+    let spends = database
+        .category_monthly_spend(&TransactionFilter {
+            direction: Some(Direction::Income),
+            ..Default::default()
+        })
+        .unwrap();
+
+    assert_eq!(spends.len(), 3);
+    assert!(spends.iter().all(|spend| spend.category_id.is_none()));
+    assert_eq!(spends[0].name, "Sin categoría");
+    assert_eq!(spends[1].month, "2026-02");
+    assert_eq!(spends[1].total, Money::from_minor_units(13_310));
+    assert_eq!(spends[1].transactions, 2);
+}
+
+#[test]
+fn monthly_analysis_compares_the_last_closed_month() {
+    let (database, _, _) = seeded_database();
+    let analysis = database
+        .monthly_analysis(&TransactionFilter::default(), date(2026, 4, 2))
+        .unwrap();
+
+    assert_eq!(analysis.months, vec!["2026-01", "2026-02", "2026-03"]);
+    assert_eq!(analysis.bank_totals.len(), 2);
+    assert_eq!(analysis.bank_months.len(), 4);
+    assert_eq!(analysis.expense_categories.len(), 1);
+
+    let comparison = analysis
+        .comparison
+        .expect("marzo está cerrado el 2 de abril");
+    assert_eq!(comparison.month, "2026-03");
+    assert_eq!(comparison.baseline_months, vec!["2026-01", "2026-02"]);
+    assert_eq!(comparison.current_expense, Money::from_minor_units(5_100));
+    // (4.512 + 13.310) / 2 = 8.911
+    assert_eq!(comparison.baseline_expense, Money::from_minor_units(8_911));
+    assert_eq!(
+        comparison.difference,
+        Money::from_minor_units(5_100 - 8_911)
+    );
+}
+
+#[test]
+fn monthly_analysis_of_an_empty_database_is_empty() {
+    let database = Database::open_in_memory().unwrap();
+    let analysis = database
+        .monthly_analysis(&TransactionFilter::default(), date(2026, 4, 2))
+        .unwrap();
+
+    assert!(analysis.months.is_empty());
+    assert!(analysis.bank_months.is_empty());
+    assert!(analysis.comparison.is_none());
+}

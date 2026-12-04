@@ -173,3 +173,57 @@ fn statement_source_tags_the_format_the_frontend_expects() {
     assert_eq!(excel["kind"], serde_json::json!("excel"));
     assert_eq!(excel["sheet"], serde_json::json!("Movimientos"));
 }
+
+/// La vista «Mes a mes» recibe objetos anidados: se comprueba cada nivel, no
+/// solo el de fuera.
+#[test]
+fn monthly_analysis_serializes_in_camel_case_at_every_level() {
+    use moneywatcher_core::analytics::{
+        BankMonthlyFlow, CategoryChange, CategoryMonthlySpend, MonthComparison, MonthlyAnalysis,
+    };
+
+    let analysis = MonthlyAnalysis {
+        months: vec!["2026-02".into()],
+        month_totals: Vec::new(),
+        bank_totals: Vec::new(),
+        bank_months: vec![BankMonthlyFlow {
+            month: "2026-02".into(),
+            bank: "BBVA".into(),
+            income: Money::ZERO,
+            expense: Money::from_minor_units(1_000),
+            net: Money::from_minor_units(-1_000),
+        }],
+        expense_categories: Vec::new(),
+        category_months: vec![CategoryMonthlySpend {
+            month: "2026-02".into(),
+            category_id: Some(CategoryId(1)),
+            name: "Supermercado".into(),
+            color: "#000000".into(),
+            total: Money::from_minor_units(1_000),
+            transactions: 1,
+        }],
+        comparison: Some(MonthComparison {
+            month: "2026-02".into(),
+            baseline_months: vec!["2026-01".into()],
+            current_expense: Money::from_minor_units(1_000),
+            baseline_expense: Money::from_minor_units(800),
+            difference: Money::from_minor_units(200),
+            changes: vec![CategoryChange {
+                category_id: None,
+                name: "Sin categoría".into(),
+                color: "#8a8a8a".into(),
+                current: Money::from_minor_units(1_000),
+                baseline: Money::from_minor_units(800),
+                difference: Money::from_minor_units(200),
+            }],
+        }),
+    };
+
+    let json = serde_json::to_value(&analysis).unwrap();
+    assert_camel_case(&json, "MonthlyAnalysis");
+    assert_camel_case(&json["bankMonths"][0], "BankMonthlyFlow");
+    assert_camel_case(&json["categoryMonths"][0], "CategoryMonthlySpend");
+    assert_camel_case(&json["comparison"], "MonthComparison");
+    assert_camel_case(&json["comparison"]["changes"][0], "CategoryChange");
+    assert_eq!(json["bankMonths"][0]["expense"], "10.00");
+}
