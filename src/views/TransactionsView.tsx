@@ -21,6 +21,8 @@ interface TransactionsViewProps {
   dataVersion: number;
   /** Abre la vista directamente con el filtro de pendientes activado. */
   initialUncategorized?: boolean;
+  /** Abre la vista ya filtrada por ingresos o gastos (al venir de «Mes a mes»). */
+  initialDirection?: Direction | null;
 }
 
 /**
@@ -34,10 +36,11 @@ export function TransactionsView({
   baseFilter,
   dataVersion,
   initialUncategorized = false,
+  initialDirection = null,
 }: TransactionsViewProps) {
   const [search, setSearch] = useState("");
   const [accountId, setAccountId] = useState<number | null>(null);
-  const [direction, setDirection] = useState<Direction | null>(null);
+  const [direction, setDirection] = useState<Direction | null>(initialDirection);
   const [uncategorizedOnly, setUncategorizedOnly] = useState(initialUncategorized);
   const [learnFromCorrections, setLearnFromCorrections] = useState(true);
   const [page, setPage] = useState(0);
