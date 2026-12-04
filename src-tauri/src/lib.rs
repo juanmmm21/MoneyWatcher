@@ -48,6 +48,7 @@ pub fn run() {
             commands::analytics::category_breakdown,
             commands::analytics::bank_summaries,
             commands::analytics::top_counterparties,
+            commands::analytics::monthly_analysis,
             commands::widgets::list_widgets,
             commands::widgets::create_widget,
             commands::widgets::update_widget,
