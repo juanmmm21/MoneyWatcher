@@ -103,8 +103,8 @@ export function App() {
 
   return (
     <div className="app">
-      <nav className="sidebar">
-        <div className="sidebar__brand">
+      <nav className="sidebar" data-tauri-drag-region>
+        <div className="sidebar__brand" data-tauri-drag-region="deep">
           <span className="sidebar__mark" />
           <span>
             Money<span className="serif">Watcher</span>
@@ -136,7 +136,7 @@ export function App() {
       </nav>
 
       <main className="main">
-        <header className="topbar">
+        <header className="topbar" data-tauri-drag-region="deep">
           <div className="topbar__heading">
             <span className="label">
               <b>{sectionNumber}</b> · {current.label}
