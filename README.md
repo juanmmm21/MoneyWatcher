@@ -16,10 +16,10 @@ licensed open-banking provider so you can stop exporting statements.
 
 ![The dashboard: a grid of widgets over a year of movements](docs/screenshots/dashboard-dark.png)
 
-| Month by month | Every bank, every month |
+| One month | Its movements |
 | --- | --- |
-| [![Month by month: the last closed month against the average of the previous ones, and spending per bank stacked by month](docs/screenshots/months.png)](docs/screenshots/months.png) | [![A month × bank grid of expenses and a month × category heatmap](docs/screenshots/months-grid.png)](docs/screenshots/months-grid.png) |
-| The last closed month against your recent average, and what each bank spent each month. | Click any figure to open the movements behind it. |
+| [![July on its own: what came in, what went out, and each bank's share](docs/screenshots/months.png)](docs/screenshots/months.png) | [![The movements of July filed under one category](docs/screenshots/months-grid.png)](docs/screenshots/months-grid.png) |
+| Pick a month and everything on screen is that month: totals, banks, categories. | Click a bank's figure or a category and the list below keeps only what adds up to it. |
 
 | Movements | Rules |
 | --- | --- |
@@ -53,11 +53,8 @@ MoneyWatcher keeps that mental model — money organised **by bank**, split into
 - The dashboard is a grid of widgets you arrange yourself: monthly income vs expense, breakdown by
   category, income and expense per bank, spending per bank stacked month by month, where your
   money actually goes. Add, resize, drag, remove.
-- *Mes a mes* answers the question the spreadsheet was for: how much went out of each bank each
-  month. A month × bank grid (expenses, income or net), a month × category heatmap, and the last
-  closed month set against the average of up to six previous months, with the categories that
-  moved the most. The month still in progress is never the one compared — half a month always
-  looks like savings — and months with nothing imported don't count as months with no spending.
+- *Mes a mes* shows one month and nothing else: what came in, what went out, how much of it went
+  through each bank, where it was spent, and the movements themselves. Pick July and you read July.
 
 If exporting files is the chore, connect the banks instead: once a day the app downloads what is new,
 read-only, and files it with the same rules. See [Connecting your banks](#connecting-your-banks).
@@ -198,8 +195,9 @@ the database does not carry the key.
    have imported more than one account. It pairs the two sides of every transfer between your own
    accounts and keeps them out of the widgets, so the totals stop counting the same money twice.
    The pairs are listed there for review and any of them can be put back with one click.
-5. **Look at it month by month**: *Mes a mes* shows every bank, every month. Switch between
-   expenses, income and net; click any cell to open its movements already filtered.
+5. **Look at one month**: *Mes a mes* opens on the latest month with movements. Pick any other from
+   the row of months, or step with the arrows. Clicking a bank's figure or a category narrows the
+   list of movements below, and fixing a category there updates the totals.
 6. **Build your dashboard**: *+ Añadir widget*, then drag by the widget header and resize from the
    corner. The layout is stored in the database and comes back the next time you open the app.
 
