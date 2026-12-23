@@ -3,6 +3,7 @@
 
 pub mod ai;
 pub mod analytics;
+pub mod banksync;
 pub mod domain;
 pub mod importer;
 pub mod rules;

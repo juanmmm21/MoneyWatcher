@@ -24,6 +24,8 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+# Claves privadas de la sincronización bancaria
+*.pem
 
 # Cobertura de tests
 coverage/

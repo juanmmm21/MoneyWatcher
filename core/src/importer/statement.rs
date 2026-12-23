@@ -163,7 +163,7 @@ impl StatementPreview {
 /// Misma comprobación sobre una lista de filas suelta: el importador la usa
 /// para decidir entre dos lecturas posibles del mismo fichero antes de tener
 /// una vista previa montada.
-fn balance_check_of(rows: &[ParsedRow]) -> Option<BalanceCheck> {
+pub(crate) fn balance_check_of(rows: &[ParsedRow]) -> Option<BalanceCheck> {
     let ascending = check_in_order(rows, true);
     let descending = check_in_order(rows, false);
 

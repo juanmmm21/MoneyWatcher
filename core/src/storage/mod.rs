@@ -2,6 +2,7 @@
 //! datos: el resto del núcleo trabaja con los tipos de `domain`.
 
 mod accounts;
+mod bank_sync;
 mod brands;
 mod categories;
 mod imports;
@@ -16,6 +17,8 @@ use std::path::Path;
 use chrono::NaiveDate;
 use rusqlite::Connection;
 
+pub(crate) use bank_sync::BankSyncRow;
+pub use bank_sync::{BankConnection, BankLink, NewBankLink};
 pub use brands::BrandLookup;
 pub use imports::ImportRecord;
 pub(crate) use transactions::build_where;
@@ -61,6 +64,11 @@ const MIGRATIONS: &[(i64, &str, &str)] = &[
         7,
         "brand_lookups",
         include_str!("../../migrations/0007_brand_lookups.sql"),
+    ),
+    (
+        8,
+        "bank_sync",
+        include_str!("../../migrations/0008_bank_sync.sql"),
     ),
 ];
 

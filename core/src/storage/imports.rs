@@ -77,13 +77,31 @@ impl Database {
 
     /// Deshace una importación: borra los movimientos que trajo, dejando
     /// intactos los introducidos a mano o por otras importaciones.
+    ///
+    /// Si alguno correspondía a un apunte del banco, ese apunte deja de ser
+    /// conocido y la cuenta espera a que el usuario revise la descarga: ni el
+    /// movimiento queda perdido para siempre ni vuelve solo al día siguiente.
     pub fn revert_import(&self, id: ImportId) -> StorageResult<usize> {
-        let deleted = self.connection().execute(
+        let tx = self.connection().unchecked_transaction()?;
+        tx.execute(
+            "UPDATE bank_links SET confirmed = 0, synced_through = NULL
+             WHERE account_id IN (
+                 SELECT e.account_id FROM bank_entries e
+                 JOIN transactions t ON t.id = e.transaction_id
+                 WHERE t.import_id = ?1)",
+            params![id.value()],
+        )?;
+        tx.execute(
+            "DELETE FROM bank_entries WHERE transaction_id IN (
+                 SELECT id FROM transactions WHERE import_id = ?1)",
+            params![id.value()],
+        )?;
+        let deleted = tx.execute(
             "DELETE FROM transactions WHERE import_id = ?1",
             params![id.value()],
         )?;
-        self.connection()
-            .execute("DELETE FROM imports WHERE id = ?1", params![id.value()])?;
+        tx.execute("DELETE FROM imports WHERE id = ?1", params![id.value()])?;
+        tx.commit()?;
         Ok(deleted)
     }
 }

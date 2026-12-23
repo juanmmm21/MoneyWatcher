@@ -10,6 +10,7 @@ use crate::domain::{
     TransactionSource,
 };
 
+use super::bank_sync::rows_already_synced;
 use super::{format_date, parse_date, Database, StorageError, StorageResult};
 
 /// Criterios de consulta que comparten la tabla de movimientos y los widgets.
@@ -89,6 +90,7 @@ impl Database {
     ) -> StorageResult<InsertSummary> {
         let mut summary = InsertSummary::default();
         let tx = self.connection_mut().transaction()?;
+        let already_synced = rows_already_synced(&tx, transactions)?;
 
         {
             let mut statement = tx.prepare(
@@ -103,11 +105,16 @@ impl Database {
             // mismo día entren como seis movimientos y no como uno.
             let mut seen: HashMap<String, u32> = HashMap::new();
 
-            for transaction in transactions {
+            for (index, transaction) in transactions.iter().enumerate() {
                 let base = transaction.fingerprint();
                 let occurrence = seen.entry(base).or_insert(0);
                 let fingerprint = transaction.fingerprint_for_occurrence(*occurrence);
                 *occurrence += 1;
+
+                if already_synced.contains(&index) {
+                    summary.duplicates += 1;
+                    continue;
+                }
 
                 let affected = statement.execute(params![
                     transaction.account_id.value(),

@@ -12,6 +12,7 @@ mod statement;
 pub use csv_statement::parse_csv;
 pub use excel::parse_excel;
 pub use mapping::{AmountColumns, ColumnMapping};
+pub(crate) use statement::balance_check_of;
 pub use statement::{
     BalanceCheck, BalanceMismatch, ImportError, ParsedRow, SkippedRow, StatementPreview,
     StatementSource,
