@@ -5,7 +5,9 @@ import type {
   AiProvider,
   AppInfo,
   AssistantStatus,
+  BankOption,
   BankSummary,
+  BankSyncStatus,
   BrandLookupStatus,
   CategorizationSummary,
   Category,
@@ -23,6 +25,8 @@ import type {
   Rule,
   StatementPreview,
   SuggestionBatch,
+  SyncPreview,
+  SyncReport,
   Transaction,
   TransactionFilter,
   TransactionPage,
@@ -31,6 +35,7 @@ import type {
   Widget,
   WidgetPlacement,
 } from "../types/ipc";
+import { bankSyncMessage } from "./bankSync";
 
 /**
  * Única puerta de entrada al núcleo. Ningún componente llama a `invoke`
@@ -49,7 +54,7 @@ export function isCommandError(error: unknown): error is CommandError {
 
 export function errorMessage(error: unknown): string {
   if (isCommandError(error)) {
-    return error.message;
+    return bankSyncMessage(error.code) ?? error.message;
   }
   return error instanceof Error ? error.message : String(error);
 }
@@ -127,4 +132,29 @@ export const api = {
   setBrandLookup: (enabled: boolean) =>
     invoke<BrandLookupStatus>("set_brand_lookup", { enabled }),
   forgetBrandLookups: () => invoke<number>("forget_brand_lookups"),
+
+  bankSyncStatus: () => invoke<BankSyncStatus>("bank_sync_status"),
+  configureBankSync: (keyPath: string) =>
+    invoke<BankSyncStatus>("configure_bank_sync", { keyPath }),
+  refreshBankSync: () => invoke<BankSyncStatus>("refresh_bank_sync"),
+  setBankSyncEnabled: (enabled: boolean) =>
+    invoke<BankSyncStatus>("set_bank_sync_enabled", { enabled }),
+  listSyncBanks: (country: string) => invoke<BankOption[]>("list_sync_banks", { country }),
+  startBankAuthorization: (bank: BankOption) =>
+    invoke<BankSyncStatus>("start_bank_authorization", {
+      bankName: bank.name,
+      country: bank.country,
+      maximumConsentValidity: bank.maximumConsentValidity,
+    }),
+  completeBankAuthorization: (address: string) =>
+    invoke<BankSyncStatus>("complete_bank_authorization", { address }),
+  cancelBankAuthorization: () => invoke<BankSyncStatus>("cancel_bank_authorization"),
+  assignBankLink: (linkId: number, accountId: number | null) =>
+    invoke<BankSyncStatus>("assign_bank_link", { linkId, accountId }),
+  previewBankLink: (linkId: number) => invoke<SyncPreview>("preview_bank_link", { linkId }),
+  confirmBankLink: (linkId: number) => invoke<SyncReport>("confirm_bank_link", { linkId }),
+  syncBanks: (automatic: boolean) => invoke<SyncReport>("sync_banks", { automatic }),
+  disconnectBank: (connectionId: number) =>
+    invoke<boolean>("disconnect_bank", { connectionId }),
+  forgetBankSync: () => invoke<boolean>("forget_bank_sync"),
 };

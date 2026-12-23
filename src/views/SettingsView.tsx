@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { AccountDialog } from "../components/AccountDialog";
+import { BankSyncCard } from "../components/BankSyncCard";
 import { useAsync } from "../hooks/useAsync";
 import { api, errorMessage } from "../lib/ipc";
 import { formatDate, formatMoney } from "../lib/money";
@@ -249,6 +250,16 @@ export function SettingsView({
         </div>
       </div>
 
+      <BankSyncCard
+        accounts={(allAccounts.data ?? []).filter((account) => !account.archived)}
+        dataVersion={dataVersion}
+        onAccountsChanged={() => {
+          allAccounts.reload();
+          onAccountsChanged();
+        }}
+        onDataChanged={onDataChanged}
+      />
+
       <div className="card">
         <div className="card__header">
           <h3 className="card__title">Asistente de categorización</h3>
@@ -365,7 +376,7 @@ export function SettingsView({
           </p>
 
           <div className="banner banner--warning banner--prose">
-            Es la única salida a internet de la aplicación aparte del modelo. Se pregunta a
+            Con esto activado la aplicación sale a internet. Se pregunta a
             DuckDuckGo y, si no contesta, a la Wikipedia en español. Sale <strong>solo el nombre
             del comercio</strong> («mercadona», «leroy merlin»): nunca el concepto entero, ni el
             importe, ni la fecha, ni la cuenta. Y no se consulta nada de un movimiento que
@@ -509,7 +520,7 @@ export function SettingsView({
           <table className="table">
             <thead>
               <tr>
-                <th>Fichero</th>
+                <th>Origen</th>
                 <th className="table__amount">Importados</th>
                 <th className="table__amount">Duplicados</th>
                 <th style={{ width: 200 }} />

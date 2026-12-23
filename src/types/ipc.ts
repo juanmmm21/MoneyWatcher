@@ -391,6 +391,85 @@ export interface BrandLookupStatus {
   cachedTerms: number;
 }
 
+/** Aplicación que el usuario registró en Enable Banking. La clave no viaja. */
+export interface BankSyncSettings {
+  applicationId: string;
+  redirectUrl: string;
+  countries: string[];
+  /** Falso hasta que se enlaza una cuenta propia en Enable Banking. */
+  active: boolean;
+  enabled: boolean;
+}
+
+export type BankConnectionState = "active" | "expiring" | "ended";
+
+export interface BankLink {
+  id: number;
+  connectionId: number;
+  label: string;
+  currency: string;
+  /** Cuenta de la app a la que van los movimientos; `null`, a ninguna. */
+  accountId: number | null;
+  confirmed: boolean;
+  syncedThrough: IsoDate | null;
+  lastSuccessAt: string | null;
+  lastAttemptAt: string | null;
+  /** Código del último fallo, para `bankSyncMessage`. */
+  lastError: string | null;
+  needsReview: boolean;
+}
+
+export interface BankConnection {
+  id: number;
+  bankName: string;
+  country: string;
+  validUntil: string;
+  ended: boolean;
+  state: BankConnectionState;
+  links: BankLink[];
+}
+
+export interface BankSyncStatus {
+  /** `null` mientras no se haya configurado: no sale nada a la red. */
+  settings: BankSyncSettings | null;
+  pendingBank: string | null;
+  connections: BankConnection[];
+}
+
+export interface BankOption {
+  name: string;
+  country: string;
+  maximumConsentValidity: number;
+}
+
+export interface SyncPreview {
+  from: IsoDate | null;
+  to: IsoDate | null;
+  downloaded: number;
+  alreadyThere: number;
+  new: number;
+  newIncome: MoneyString;
+  newExpenses: MoneyString;
+  sample: { bookedOn: IsoDate; description: string; amount: MoneyString }[];
+  pending: number;
+  foreignCurrency: number;
+  unreadable: number;
+  /** `null` si el banco no da el saldo de cada movimiento. */
+  balanceChecked: number | null;
+  balanceMismatches: number;
+  newInCoveredPeriod: number;
+  missingInBank: number;
+  gapAfter: IsoDate | null;
+}
+
+export interface SyncReport {
+  attempted: number;
+  inserted: number;
+  failures: { linkId: number; code: string }[];
+  categorization: CategorizationSummary;
+  transfers: TransferDetection | null;
+}
+
 export interface AppInfo {
   databasePath: string;
   databaseSizeBytes: number;

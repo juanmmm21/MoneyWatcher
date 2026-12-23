@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import { ImportDialog } from "./components/ImportDialog";
 import { useAsync } from "./hooks/useAsync";
+import { useBankSync } from "./hooks/useBankSync";
 import { api } from "./lib/ipc";
 import { formatMonth } from "./lib/money";
 import { monthBounds } from "./lib/months";
@@ -91,6 +92,13 @@ export function App() {
 
   const invalidateData = useCallback(() => setDataVersion((version) => version + 1), []);
 
+  const reloadAccounts = accounts.reload;
+  const handleSynced = useCallback(() => {
+    reloadAccounts();
+    invalidateData();
+  }, [reloadAccounts, invalidateData]);
+  const bankSync = useBankSync(dataVersion, handleSynced);
+
   const handleImported = useCallback(
     (result: ImportResult) => {
       setImporting(false);
@@ -131,7 +139,7 @@ export function App() {
 
         <div className="sidebar__footer">
           <span className="dot" />
-          <span>Local-first. Tus movimientos no salen de este equipo.</span>
+          <span>Local-first. Tus movimientos se guardan solo en este equipo.</span>
         </div>
       </nav>
 
@@ -204,6 +212,36 @@ export function App() {
               </button>
             </div>
           ) : null}
+
+          {bankSync.inserted > 0 ? (
+            <div className="banner">
+              <span>
+                {bankSync.inserted === 1
+                  ? "1 movimiento nuevo de tus bancos."
+                  : `${bankSync.inserted} movimientos nuevos de tus bancos.`}
+              </span>
+              <span className="topbar__spacer" />
+              <button type="button" className="button button--ghost" onClick={bankSync.dismiss}>
+                Cerrar
+              </button>
+            </div>
+          ) : null}
+
+          {section !== "settings"
+            ? bankSync.warnings.map((warning) => (
+                <div key={warning} className="banner banner--warning">
+                  <span>{warning}</span>
+                  <span className="topbar__spacer" />
+                  <button
+                    type="button"
+                    className="button button--ghost"
+                    onClick={() => setSection("settings")}
+                  >
+                    Ir a Ajustes
+                  </button>
+                </div>
+              ))
+            : null}
 
           {accounts.error ? (
             <div className="banner banner--error">

@@ -978,3 +978,22 @@ input[type="checkbox"] {
   display: block;
   line-height: 1.55;
 }
+
+/* Bancos conectados */
+.bank-connection {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.bank-list {
+  display: grid;
+  gap: 2px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.bank-list .button {
+  justify-content: flex-start;
+}
