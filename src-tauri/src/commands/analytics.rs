@@ -1,6 +1,5 @@
 use moneywatcher_core::analytics::{
-    BankMonthlyFlow, BankSummary, CategorySlice, CounterpartyTotal, FlowTotals, MonthlyAnalysis,
-    MonthlyFlow,
+    BankMonthlyFlow, BankSummary, CategorySlice, CounterpartyTotal, FlowTotals, MonthlyFlow,
 };
 use moneywatcher_core::storage::{Database, TransactionFilter};
 use moneywatcher_core::transfers;
@@ -120,17 +119,4 @@ pub fn top_counterparties(
     let database = state.database()?;
     let filter = with_transfer_preference(&database, filter)?;
     Ok(database.top_counterparties(&filter, limit)?)
-}
-
-/// La vista «Mes a mes». El día de hoy se toma del reloj del equipo para saber
-/// qué mes está todavía a medias y no compararlo con meses enteros.
-#[tauri::command]
-pub fn monthly_analysis(
-    state: State<'_, AppState>,
-    filter: TransactionFilter,
-) -> CommandResult<MonthlyAnalysis> {
-    let database = state.database()?;
-    let filter = with_transfer_preference(&database, filter)?;
-    let today = chrono::Local::now().date_naive();
-    Ok(database.monthly_analysis(&filter, today)?)
 }

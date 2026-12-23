@@ -12,10 +12,7 @@ use crate::storage::{build_where, Database, StorageResult, TransactionFilter};
 
 mod monthly;
 
-pub use monthly::{
-    compare_last_closed_month, month_range, BankMonthlyFlow, CategoryChange, CategoryMonthlySpend,
-    MonthComparison, MonthlyAnalysis, BASELINE_MONTHS, UNCATEGORIZED_COLOR, UNCATEGORIZED_LABEL,
-};
+pub use monthly::{BankMonthlyFlow, UNCATEGORIZED_COLOR, UNCATEGORIZED_LABEL};
 
 /// Totales del periodo consultado.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

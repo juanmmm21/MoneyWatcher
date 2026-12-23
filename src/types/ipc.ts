@@ -208,49 +208,6 @@ export interface BankMonthlyFlow {
   net: MoneyString;
 }
 
-/** Gasto de una categoría en un mes. */
-export interface CategoryMonthlySpend {
-  month: string;
-  categoryId: number | null;
-  name: string;
-  color: string;
-  total: MoneyString;
-  transactions: number;
-}
-
-/** Una categoría en el último mes cerrado frente a su media reciente. */
-export interface CategoryChange {
-  categoryId: number | null;
-  name: string;
-  color: string;
-  current: MoneyString;
-  baseline: MoneyString;
-  /** `current - baseline`: positivo es gastar más que de costumbre. */
-  difference: MoneyString;
-}
-
-export interface MonthComparison {
-  month: string;
-  baselineMonths: string[];
-  currentExpense: MoneyString;
-  baselineExpense: MoneyString;
-  difference: MoneyString;
-  changes: CategoryChange[];
-}
-
-/** Lo que pinta la vista «Mes a mes», ya calculado por el núcleo. */
-export interface MonthlyAnalysis {
-  /** Todos los meses del periodo con datos, sin huecos y en orden. */
-  months: string[];
-  totals: FlowTotals;
-  monthTotals: MonthlyFlow[];
-  bankTotals: BankSummary[];
-  bankMonths: BankMonthlyFlow[];
-  expenseCategories: CategorySlice[];
-  categoryMonths: CategoryMonthlySpend[];
-  comparison: MonthComparison | null;
-}
-
 export type AmountColumns =
   | { kind: "single"; index: number }
   | { kind: "debitCredit"; debit: number; credit: number };

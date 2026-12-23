@@ -17,7 +17,6 @@ import type {
   DashboardOverview,
   ImportRecord,
   ImportResult,
-  MonthlyAnalysis,
   MonthlyFlow,
   NewAccount,
   NewRule,
@@ -106,8 +105,6 @@ export const api = {
     invoke<CategorySlice[]>("category_breakdown", { filter }),
   bankSummaries: (filter: TransactionFilter) =>
     invoke<BankSummary[]>("bank_summaries", { filter }),
-  monthlyAnalysis: (filter: TransactionFilter) =>
-    invoke<MonthlyAnalysis>("monthly_analysis", { filter }),
 
   listWidgets: () => invoke<Widget[]>("list_widgets"),
   createWidget: (widget: NewWidget) => invoke<Widget>("create_widget", { widget }),
