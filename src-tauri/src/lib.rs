@@ -12,6 +12,7 @@ use tauri::Manager;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let state = state::initialize(app.handle())?;
             app.manage(state);
@@ -65,6 +66,20 @@ pub fn run() {
             commands::assistant::brand_lookup_status,
             commands::assistant::set_brand_lookup,
             commands::assistant::forget_brand_lookups,
+            commands::bank_sync::bank_sync_status,
+            commands::bank_sync::configure_bank_sync,
+            commands::bank_sync::refresh_bank_sync,
+            commands::bank_sync::set_bank_sync_enabled,
+            commands::bank_sync::list_sync_banks,
+            commands::bank_sync::start_bank_authorization,
+            commands::bank_sync::complete_bank_authorization,
+            commands::bank_sync::cancel_bank_authorization,
+            commands::bank_sync::assign_bank_link,
+            commands::bank_sync::preview_bank_link,
+            commands::bank_sync::confirm_bank_link,
+            commands::bank_sync::sync_banks,
+            commands::bank_sync::disconnect_bank,
+            commands::bank_sync::forget_bank_sync,
         ])
         .run(tauri::generate_context!())
         .expect("error while running MoneyWatcher");

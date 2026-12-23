@@ -1,6 +1,9 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard, TryLockError};
 
+use moneywatcher_core::banksync::{RemoteStatement, SyncJob};
+use moneywatcher_core::domain::BankLinkId;
 use moneywatcher_core::storage::Database;
 use tauri::Manager;
 
@@ -8,6 +11,10 @@ use crate::error::{CommandError, CommandResult};
 
 /// Nombre del fichero de base de datos dentro del directorio de datos de la app.
 pub const DATABASE_FILE: &str = "moneywatcher.db";
+
+/// Clave privada de la sincronización bancaria. Va fuera de la base de datos:
+/// una copia de seguridad de los movimientos no debe llevarse también la llave.
+const BANK_KEY_FILE: &str = "enable-banking.pem";
 
 /// Variable de entorno que sustituye el directorio de datos de la aplicación.
 ///
@@ -24,6 +31,11 @@ pub const DATA_DIRECTORY_ENV: &str = "MONEYWATCHER_DATA_DIR";
 pub struct AppState {
     database: Mutex<Database>,
     database_path: PathBuf,
+    /// Tomado mientras se habla con los bancos. Dos descargas a la vez gastarían
+    /// el doble de consultas, y los bancos admiten muy pocas al día.
+    bank_sync: Mutex<()>,
+    /// Descargas a la espera de que el usuario las acepte. Solo en memoria.
+    bank_downloads: Mutex<HashMap<BankLinkId, (SyncJob, RemoteStatement)>>,
 }
 
 impl AppState {
@@ -31,7 +43,45 @@ impl AppState {
         AppState {
             database: Mutex::new(database),
             database_path,
+            bank_sync: Mutex::new(()),
+            bank_downloads: Mutex::new(HashMap::new()),
         }
+    }
+
+    pub fn bank_key_path(&self) -> PathBuf {
+        self.database_path.with_file_name(BANK_KEY_FILE)
+    }
+
+    pub fn start_bank_sync(&self) -> CommandResult<MutexGuard<'_, ()>> {
+        self.bank_sync.try_lock().map_err(|error| match error {
+            TryLockError::WouldBlock => {
+                CommandError::new("bank_sync_running", "a bank sync is already running")
+            }
+            TryLockError::Poisoned(_) => CommandError::poisoned(),
+        })
+    }
+
+    pub fn keep_bank_download(
+        &self,
+        job: SyncJob,
+        statement: RemoteStatement,
+    ) -> CommandResult<()> {
+        self.bank_downloads
+            .lock()
+            .map_err(|_| CommandError::poisoned())?
+            .insert(job.link_id, (job, statement));
+        Ok(())
+    }
+
+    pub fn take_bank_download(
+        &self,
+        link_id: BankLinkId,
+    ) -> CommandResult<Option<(SyncJob, RemoteStatement)>> {
+        Ok(self
+            .bank_downloads
+            .lock()
+            .map_err(|_| CommandError::poisoned())?
+            .remove(&link_id))
     }
 
     pub fn database(&self) -> CommandResult<MutexGuard<'_, Database>> {

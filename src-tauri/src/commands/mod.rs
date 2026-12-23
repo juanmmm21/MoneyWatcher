@@ -5,6 +5,7 @@ pub mod accounts;
 pub mod analytics;
 pub mod app_info;
 pub mod assistant;
+pub mod bank_sync;
 pub mod categories;
 pub mod imports;
 pub mod rules;

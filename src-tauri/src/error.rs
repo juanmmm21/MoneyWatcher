@@ -1,4 +1,5 @@
 use moneywatcher_core::ai::AiError;
+use moneywatcher_core::banksync::BankSyncError;
 use moneywatcher_core::importer::ImportError;
 use moneywatcher_core::storage::StorageError;
 use serde::Serialize;
@@ -65,6 +66,15 @@ impl From<AiError> for CommandError {
             AiError::UnusableAnswer => "ai_unusable_answer",
         };
         CommandError::new(code, error.to_string())
+    }
+}
+
+impl From<BankSyncError> for CommandError {
+    fn from(error: BankSyncError) -> Self {
+        match error {
+            BankSyncError::Storage(error) => error.into(),
+            error => CommandError::new(error.code(), error.to_string()),
+        }
     }
 }
 
