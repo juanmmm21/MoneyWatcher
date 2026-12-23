@@ -21,8 +21,10 @@ interface TransactionsViewProps {
   dataVersion: number;
   /** Abre la vista directamente con el filtro de pendientes activado. */
   initialUncategorized?: boolean;
-  /** Abre la vista ya filtrada por ingresos o gastos (al venir de «Mes a mes»). */
+  /** Abre la vista ya filtrada por ingresos o gastos (al pulsar un importe en «Mes a mes»). */
   initialDirection?: Direction | null;
+  /** Avisa de que ha cambiado una categoría, por si hay totales a la vista. */
+  onCategorized?: () => void;
 }
 
 /**
@@ -37,6 +39,7 @@ export function TransactionsView({
   dataVersion,
   initialUncategorized = false,
   initialDirection = null,
+  onCategorized,
 }: TransactionsViewProps) {
   const [search, setSearch] = useState("");
   const [accountId, setAccountId] = useState<number | null>(null);
@@ -97,11 +100,12 @@ export function TransactionsView({
           }
         }
         result.reload();
+        onCategorized?.();
       } catch (error) {
         setActionError(errorMessage(error));
       }
     },
-    [learnFromCorrections, result],
+    [learnFromCorrections, onCategorized, result],
   );
 
   // Set para no recorrer la lista de traspasos por cada fila pintada.
@@ -179,7 +183,7 @@ export function TransactionsView({
         </label>
 
         <span className="topbar__spacer" />
-        <span className="small muted tabular">{total} movimientos</span>
+        <span className="small muted tabular">{total === 1 ? "1 movimiento" : `${total} movimientos`}</span>
       </div>
 
       {actionError ? <div className="banner banner--error">{actionError}</div> : null}

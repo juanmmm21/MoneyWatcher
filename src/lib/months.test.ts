@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   bankColor,
   bankMonthCell,
-  categoryMonthCell,
-  heatIntensity,
   indexBankMonths,
-  indexCategoryMonths,
   monthBounds,
+  monthInYear,
+  monthParts,
+  monthsOfYear,
   pivotBankMonths,
+  resolveMonth,
+  yearsOf,
 } from "./months";
 import type { BankMonthlyFlow } from "../types/ipc";
 
@@ -45,16 +47,6 @@ describe("índices de celdas", () => {
     expect(bankMonthCell(index, "2026-02", "Caja Levante")?.expense).toBe("310.00");
     expect(bankMonthCell(index, "2026-01", "Caja Levante")).toBeUndefined();
   });
-
-  it("distingue lo no categorizado de una categoría", () => {
-    const index = indexCategoryMonths([
-      { month: "2026-01", categoryId: null, name: "Sin categoría", color: "#8a8a8a", total: "12.00", transactions: 1 },
-      { month: "2026-01", categoryId: 3, name: "Ocio", color: "#000", total: "40.00", transactions: 2 },
-    ]);
-    expect(categoryMonthCell(index, "2026-01", null)?.total).toBe("12.00");
-    expect(categoryMonthCell(index, "2026-01", 3)?.total).toBe("40.00");
-    expect(categoryMonthCell(index, "2026-02", 3)).toBeUndefined();
-  });
 });
 
 describe("monthBounds", () => {
@@ -65,12 +57,27 @@ describe("monthBounds", () => {
   });
 });
 
-describe("heatIntensity", () => {
-  it("se queda entre 0 y 1", () => {
-    expect(heatIntensity("50.00", 100)).toBe(0.5);
-    expect(heatIntensity("500.00", 100)).toBe(1);
-    expect(heatIntensity("0.00", 100)).toBe(0);
-    expect(heatIntensity("10.00", 0)).toBe(0);
+describe("elegir un mes", () => {
+  const months = ["2025-07", "2025-11", "2026-01", "2026-07"];
+
+  it("abre por el más reciente y respeta el elegido mientras tenga movimientos", () => {
+    expect(resolveMonth(months, null)).toBe("2026-07");
+    expect(resolveMonth(months, "2025-11")).toBe("2025-11");
+    expect(resolveMonth(months, "2024-03")).toBe("2026-07");
+    expect(resolveMonth([], "2025-11")).toBeNull();
+  });
+
+  it("al cambiar de año mantiene el mes si lo hay", () => {
+    expect(monthInYear(months, "2026-07", "2025")).toBe("2025-07");
+    expect(monthInYear(months, "2026-01", "2025")).toBe("2025-11");
+    expect(monthInYear(months, "2026-01", "2020")).toBeNull();
+  });
+
+  it("nombra los meses y lista los años sin repetir", () => {
+    expect(monthParts("2026-07")).toEqual({ name: "julio", year: "2026" });
+    expect(monthsOfYear("2026")).toHaveLength(12);
+    expect(monthsOfYear("2026")[6]).toBe("2026-07");
+    expect(yearsOf(months)).toEqual(["2025", "2026"]);
   });
 });
 

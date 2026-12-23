@@ -10,7 +10,7 @@ interface BankMonthlyWidgetProps {
   rows: BankMonthlyFlow[];
 }
 
-/** Lo que sale de cada banco cada mes, apilado. El detalle está en «Mes a mes». */
+/** Lo que sale de cada banco cada mes, apilado. Cada mes por separado está en «Mes a mes». */
 export function BankMonthlyWidget({ title, rows }: BankMonthlyWidgetProps) {
   // Las filas ya vienen ordenadas por mes y banco; aquí solo se sacan las
   // listas de ejes sin repetir.

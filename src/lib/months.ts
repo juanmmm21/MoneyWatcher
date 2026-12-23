@@ -1,19 +1,13 @@
 import { toChartValue } from "./money";
-import type { BankMonthlyFlow, CategoryMonthlySpend, MoneyString } from "../types/ipc";
+import type { BankMonthlyFlow } from "../types/ipc";
 
 /**
- * Presentación de la vista «Mes a mes». Aquí no se suma dinero: el núcleo ya
- * devuelve cada celda calculada y esto solo la coloca en su fila y columna.
+ * Meses de la vista «Mes a mes» y del gráfico de bancos. Aquí no se suma
+ * dinero: el núcleo ya lo devuelve calculado y esto solo lo coloca.
  */
 
-/** Qué lado del flujo se está mirando en la rejilla de bancos. */
+/** Qué lado del flujo se dibuja. */
 export type FlowMetric = "expense" | "income" | "net";
-
-export const FLOW_METRICS: { id: FlowMetric; label: string }[] = [
-  { id: "expense", label: "Gastos" },
-  { id: "income", label: "Ingresos" },
-  { id: "net", label: "Balance" },
-];
 
 const SERIES_COLORS = [
   "var(--series-1)",
@@ -78,32 +72,6 @@ export function pivotBankMonths(
   });
 }
 
-/** Índice de gasto categoría × mes. La clave de categoría es su id o `null`. */
-export function indexCategoryMonths(
-  rows: CategoryMonthlySpend[],
-): Map<string, CategoryMonthlySpend> {
-  return new Map(rows.map((row) => [cellKey(row.month, String(row.categoryId)), row]));
-}
-
-export function categoryMonthCell(
-  index: Map<string, CategoryMonthlySpend>,
-  month: string,
-  categoryId: number | null,
-): CategoryMonthlySpend | undefined {
-  return index.get(cellKey(month, String(categoryId)));
-}
-
-/**
- * Intensidad de 0 a 1 de una celda del mapa de calor frente a la mayor de la
- * rejilla. Es solo un tono de color, nunca una cifra que se enseñe.
- */
-export function heatIntensity(total: MoneyString, largest: number): number {
-  if (largest <= 0) return 0;
-  const value = toChartValue(total);
-  if (!Number.isFinite(value) || value <= 0) return 0;
-  return Math.min(1, value / largest);
-}
-
 /** Primer y último día de un mes `YYYY-MM`, para filtrar sus movimientos. */
 export function monthBounds(month: string): { from: string; to: string } {
   const [yearText, monthText] = month.split("-");
@@ -116,4 +84,41 @@ export function monthBounds(month: string): { from: string; to: string } {
     from: `${year}-${padded}-01`,
     to: `${year}-${padded}-${String(lastDay).padStart(2, "0")}`,
   };
+}
+
+const MONTH_NAMES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+/** "2026-07" -> { name: "julio", year: "2026" } */
+export function monthParts(month: string): { name: string; year: string } {
+  const [year = "", monthNumber = ""] = month.split("-");
+  return { name: MONTH_NAMES[Number.parseInt(monthNumber, 10) - 1] ?? monthNumber, year };
+}
+
+/** Los doce meses de un año, en `YYYY-MM`. */
+export function monthsOfYear(year: string): string[] {
+  return MONTH_NAMES.map((_, index) => `${year}-${String(index + 1).padStart(2, "0")}`);
+}
+
+/** Años con algún movimiento, del más antiguo al más reciente. */
+export function yearsOf(months: string[]): string[] {
+  return [...new Set(months.map((month) => month.slice(0, 4)))].sort();
+}
+
+/**
+ * Mes que se enseña: el elegido si sigue teniendo movimientos (se puede haber
+ * deshecho su importación) y, si no, el más reciente.
+ */
+export function resolveMonth(months: string[], selected: string | null): string | null {
+  if (selected !== null && months.includes(selected)) return selected;
+  return months[months.length - 1] ?? null;
+}
+
+/** Al cambiar de año se mantiene el mes si existe; si no, el último de ese año. */
+export function monthInYear(months: string[], current: string, year: string): string | null {
+  const sameMonth = `${year}${current.slice(4)}`;
+  if (months.includes(sameMonth)) return sameMonth;
+  return resolveMonth(months.filter((month) => month.startsWith(`${year}-`)), null);
 }
