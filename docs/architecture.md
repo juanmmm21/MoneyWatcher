@@ -23,6 +23,7 @@ to SQLite. Nothing points back up.
 │   rules/     RuleEngine + learning from corrections         │
 │   analytics/ SQL aggregations for the widgets and month view│
 │   ai/        optional Ollama adapter                        │
+│   banksync/  optional bank sync through Enable Banking      │
 │   storage/   SQLite: migrations + repositories              │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -39,7 +40,7 @@ to SQLite. Nothing points back up.
 
 ## Data model
 
-Seven tables, created by `core/migrations/0001_initial.sql` and refined by later migrations:
+The main tables, created by `core/migrations/0001_initial.sql` and refined by later migrations:
 
 | Table | Purpose |
 | --- | --- |
@@ -49,6 +50,8 @@ Seven tables, created by `core/migrations/0001_initial.sql` and refined by later
 | `imports` | one row per imported file, so an import can be reverted as a unit |
 | `rules` | categorisation rules, ordered by `priority DESC, id ASC` |
 | `dashboard_widgets` | widget kind, title, JSON config and grid placement |
+| `bank_connections`, `bank_links` | permissions granted at a bank, and the local account each remote one feeds |
+| `bank_entries` | which movement answers for each bank entry; a null movement was deleted by the user |
 | `settings` | key/value app preferences, including the assistant configuration |
 
 Amounts are `INTEGER` columns holding minor units. Dates are `TEXT` in `YYYY-MM-DD`, which sorts
@@ -88,6 +91,27 @@ happens afterwards lives in `statement.rs` and is shared.
 Nothing touches the database until the user confirms the preview. On confirmation the rows become
 `NewTransaction`s tied to an `imports` row, are inserted in a single SQL transaction with
 `INSERT OR IGNORE`, and the rule engine runs over whatever is still uncategorised.
+
+## Bank sync
+
+Optional and off until the user loads a key (ADR 0009). A download has three steps so that the
+database is never locked while a bank takes a minute to answer: `due_jobs` reads what is due,
+`SyncJob::download` talks to the network, and `settle` stores the result in one SQL transaction. A
+failure on any page discards the whole download.
+
+- **Normalising** (`model.rs`) keeps settled euro entries and counts the rest. The entry key is the
+  bank's reference plus date and amount, because some banks reuse references.
+- **Matching** (`reconcile.rs`) is a pure function. Known keys go first; then five criteria from
+  strictest to loosest, each one tried on every entry before moving on to the next. A movement can
+  be claimed once. `insert_transactions` uses the same function the other way round, so a statement
+  imported after a sync does not duplicate it.
+- **Period** (`schedule.rs`) overlaps the previous download by 14 days, and existing history by 90
+  the first time. Entries in the first three days are only used for matching: there it is impossible
+  to tell a missing movement from one the statement dated earlier.
+- **Review**: a link does nothing by itself until the user accepts its first download. The same
+  applies after changing its account, undoing one of its imports or 85 days without syncing.
+
+`MovementSource` is the seam the tests use to run all of it against an invented bank.
 
 ## Categorisation
 
@@ -134,10 +158,13 @@ the whole grid.
 ## Privacy boundaries
 
 - No telemetry, no analytics, no crash reporting, no auto-update.
-- The app makes two kinds of outbound request and both are off until the user turns them on: the
-  assistant endpoint they configure — the UI flags any endpoint that is not loopback — and the
+- The app makes three kinds of outbound request and all are off until the user turns them on: the
+  assistant endpoint they configure — the UI flags any endpoint that is not loopback —, the
   merchant lookup, which sends one word per shop to two hard-coded endpoints and never a concept,
-  an amount, a date or an account (ADR 0008).
+  an amount, a date or an account (ADR 0008), and bank sync, which only talks to Enable Banking's
+  hard-coded endpoint (ADR 0009).
+- The bank sync key is a file of its own, readable only by its owner. Session identifiers never
+  reach the webview, and stored errors are codes, never a bank's answer.
 - The content security policy in `src-tauri/tauri.conf.json` restricts the webview to its own
   origin.
 - Statement files are read from the path the user picks through the system dialog; the path is never

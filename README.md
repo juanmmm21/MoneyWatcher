@@ -3,11 +3,12 @@
 A local-first desktop dashboard for personal finances: drop in your bank statements, let the app
 sort them out, and read your money as charts and tables instead of spreadsheet rows.
 
-Your transactions never leave your machine. There is no account, no sync, no telemetry and no
-server — the whole app is a single binary and a SQLite file in your user directory. Two things can
-reach a network and both are off until you turn them on: the model the assistant talks to, which by
-default is one running on your own machine, and a merchant lookup that sends a shop's name and
-nothing else.
+Your transactions are stored on your machine and nowhere else. There is no MoneyWatcher account, no
+telemetry and no server — the whole app is a single binary and a SQLite file in your user directory.
+Three things can reach a network and all of them are off until you turn them on: the model the
+assistant talks to, which by default is one running on your own machine; a merchant lookup that
+sends a shop's name and nothing else; and bank sync, which downloads your movements through a
+licensed open-banking provider so you can stop exporting statements.
 
 ---
 
@@ -28,11 +29,11 @@ nothing else.
 | Settings | Light theme |
 | --- | --- |
 | [![Settings: accounts, assistant and recent imports](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![The dashboard in the light theme](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
-| Accounts, the optional local assistant, and every import with an undo. | The app follows the system theme. |
+| Accounts, connected banks, the optional local assistant, and every import with an undo. | The app follows the system theme. |
 
 Every figure above comes from a synthetic dataset — invented banks, invented shops — built by
 `cargo run -p moneywatcher-core --example seed_demo`. No real statement is involved, here or
-anywhere else in this repository.
+anywhere else in this repository. The bank connections in the Settings picture are invented too.
 
 ## What it solves
 
@@ -57,6 +58,9 @@ MoneyWatcher keeps that mental model — money organised **by bank**, split into
   closed month set against the average of up to six previous months, with the categories that
   moved the most. The month still in progress is never the one compared — half a month always
   looks like savings — and months with nothing imported don't count as months with no spending.
+
+If exporting files is the chore, connect the banks instead: once a day the app downloads what is new,
+read-only, and files it with the same rules. See [Connecting your banks](#connecting-your-banks).
 
 An optional assistant (a local model served by Ollama) can propose categories for the leftovers
 that no rule matched. It is off by default, it only ever proposes, and nothing is applied without
@@ -94,6 +98,11 @@ proposal learns the rule that files the whole group.
 - **Idempotent imports.** Each movement carries a SHA-256 fingerprint of account, date, amount and
   normalised description, so re-importing an overlapping statement adds the new rows and skips the
   ones you already have.
+- **One movement, two sources, no duplicates.** The same purchase reads one way in a bank's Excel
+  and another in its API, sometimes days apart, and some banks reissue their identifiers. Bank sync
+  matches each entry against what is already there — exact matches first, approximate ones last — on
+  one rule: a stored movement can answer for one bank entry and no more. Two identical coffees stay
+  two coffees. It works in both directions, so a statement imported later does not double anything.
 
 ## How it works
 
@@ -124,6 +133,7 @@ MoneyWatcher/
 │   │   ├── storage/           # SQLite connection, migrations and repositories
 │   │   ├── importer/          # CSV and spreadsheet readers + header, column and date detection
 │   │   ├── rules/             # rule engine and rule learning
+│   │   ├── banksync/          # optional bank sync: API client, matching, schedule
 │   │   ├── transfers/         # pairing of transfers between the user's own accounts
 │   │   ├── analytics/         # aggregations that feed the widgets
 │   │   └── ai/                # optional assistant (Ollama adapter, prompt, answer parsing)
@@ -171,6 +181,8 @@ The database is created on first launch at your platform's application data dire
 | Windows | `%APPDATA%\com.juanmmm21.moneywatcher\moneywatcher.db` |
 
 Settings → *Your data* shows the exact path in the app. Back it up by copying that file.
+If you use bank sync, its private key is a separate file next to it, `enable-banking.pem`: a copy of
+the database does not carry the key.
 
 ## Using it
 
@@ -190,6 +202,40 @@ Settings → *Your data* shows the exact path in the app. Back it up by copying 
    expenses, income and net; click any cell to open its movements already filtered.
 6. **Build your dashboard**: *+ Añadir widget*, then drag by the widget header and resize from the
    corner. The layout is stored in the database and comes back the next time you open the app.
+
+### Connecting your banks
+
+Settings → *Bancos conectados*, **off by default**. Banks in the EU have to offer account access to
+licensed providers (PSD2). MoneyWatcher uses one of them, [Enable Banking](https://enablebanking.com),
+which is free for private individuals reading their own accounts.
+
+1. Sign in at [enablebanking.com/sign-in](https://enablebanking.com/sign-in/) and register an
+   application for the **Production** environment, letting the browser generate the key. Use
+   `https://localhost/moneywatcher` as the redirect URL.
+2. In that application, press *Activate by linking accounts* and link the accounts you want.
+3. In MoneyWatcher, choose the `.pem` file that was downloaded, then *Conectar o renovar un banco*.
+   You authorise the access on your bank's own site; the app never sees your bank credentials.
+4. The browser ends on a page that does not load. That is expected: nothing listens on that address,
+   so the code in it never leaves your browser. Copy the address and paste it in the app.
+5. Choose which account each bank account goes to and review the first download. It shows what is new,
+   what you already had and whether it adds up to the cent with the bank's own balance. Nothing is
+   stored until you accept it.
+
+What to expect afterwards:
+
+- It downloads **once a day while the app is open**, or as soon as you open it. There is no
+  background service; after days without opening it, it catches up. After about three months it asks
+  you to review the download first, because many banks only serve the last 90 days.
+- **Only settled movements get in.** A pending charge can change its amount and wording when it
+  settles, so it waits until the bank confirms it.
+- Permissions last as long as each bank allows, usually 180 days. The app warns two weeks ahead, and
+  renewing keeps every setting.
+- It asks for movements only: not balances, and never payments.
+- Your movements travel through Enable Banking's servers on their way to you. If that is not a trade
+  you want, leave it off: importing statements works exactly as before.
+
+`docs/decisions/0009-bank-sync-is-opt-in-and-read-only.md` has the reasoning, and
+[`docs/privacy.md`](docs/privacy.md) says what is stored and where.
 
 ### Supported statement formats
 
@@ -249,7 +295,7 @@ this on, each merchant is looked up (DuckDuckGo, then Spanish Wikipedia) before 
 and the one-line answer travels with that line. On twelve lesser-known Spanish chains it takes
 `gemma3` from 6 correct to 12, and `phi4` from 8 to 10.
 
-It is the only thing this app sends anywhere besides your own model, so it is fenced in:
+It sends something out of your machine, so it is fenced in:
 
 - Only the merchant word leaves — `mercadona`, `leroy merlin`. Never the concept, the amount, the
   date, the account or the counterparty.
@@ -308,8 +354,9 @@ npm test
 ```
 
 The Rust test suite covers the money type, the SQLite repositories and migrations, the statement
-importer (against synthetic statements in `core/tests/fixtures/`), the rule engine and every
-dashboard aggregation.
+importer (against synthetic statements in `core/tests/fixtures/`), the rule engine, every dashboard
+aggregation, and bank sync end to end against an invented bank — no network and no keys. Those tests
+need `openssl` on the path to generate a throwaway key.
 
 ### Measuring a model before trusting it
 
@@ -363,6 +410,13 @@ and re-import with a wider date range so the file contains at least one unambigu
 
 **Re-importing added nothing** — that is the deduplication working: the movements were already
 there. Only genuinely new rows are inserted.
+
+**A bank says it does not accept more queries** — many banks allow about four downloads a day when
+you are not on their site. The app waits six hours and tries again by itself.
+
+**Enable Banking rejects the redirect URL** — register any other `https://` address you control. The
+app reads the address from your application, so there is nothing to change on this side except
+loading the key again.
 
 **The assistant says "sin respuesta"** — Ollama is not running or is listening elsewhere. Start it
 with `ollama serve`, confirm the model is pulled (`ollama list`), and press *Comprobar conexión*.
